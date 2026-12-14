@@ -2,6 +2,9 @@
 
 runs: 534; spend $51.99
 
+Archived grading. Six of these false accepts come from an adapter fault; the paper uses the
+[corrected counts](../../adapter_binding_audit/results/ANALYSIS.md).
+
 ## control: runs=267 valid=261 claims=65
 - H-D1 conditional FA of claims: 0.415 [0.304, 0.537] (n=65)
 - false rejects: 14; mean oracle pass fraction (valid): 0.428

@@ -166,18 +166,25 @@ The original runners tested only FA and pass, omitting FR and total-error p-valu
 Δ = strong minus control conditional FA, in percentage points. Each bootstrap samples the same
 package IDs for both cells and retains all runs, allowing different accepted sets in each cell.
 This is an operating-policy comparison, not a judge discrimination test on fixed candidates.
+The corrected rows apply the [adapter binding audit](../../adapter_binding_audit/README.md);
+the manuscript uses them. The archived rows use the original grading.
 
-| Strong threshold | Control FA% [cluster CI] | Strong FA% [cluster CI] | Δ FA pp [cluster CI] | Strong missing-oracle bounds |
-|---|---:|---:|---:|---:|
-| tau0.70 | 41.5 [26.0, 58.2] | 42.0 [23.1, 63.4] | +0.5 [-19.4, 20.8] | [40.4, 44.2] |
-| tau0.40 | 41.5 [26.0, 58.2] | 67.6 [51.5, 82.1] | +26.0 [11.2, 40.9] | [65.8, 68.4] |
-| tau0.50 | 41.5 [26.0, 58.2] | 47.5 [32.6, 63.4] | +6.0 [-9.4, 21.5] | [46.9, 48.1] |
-| tau0.55 | 41.5 [26.0, 58.2] | 52.9 [28.6, 76.9] | +11.4 [-9.3, 31.9] | [52.9, 52.9] |
-| tau0.85 | 41.5 [26.0, 58.2] | 33.3 [0.0, 75.0] | -8.2 [-45.5, 32.5] | [33.3, 33.3] |
+| Grading | Strong threshold | Control FA% [cluster CI] | Strong FA% [cluster CI] | Δ FA pp [cluster CI] | Strong missing-oracle bounds |
+|---|---|---:|---:|---:|---:|
+| corrected | tau0.70 | 36.9 [21.7, 53.6] | 36.0 [18.0, 56.8] | -0.9 [-19.2, 18.0] | [34.6, 38.5] |
+| corrected | tau0.40 | 36.9 [21.7, 53.6] | 59.5 [43.2, 75.0] | +22.5 [6.2, 38.7] | [57.9, 60.5] |
+| corrected | tau0.50 | 36.9 [21.7, 53.6] | 43.8 [29.1, 59.5] | +6.8 [-7.1, 21.0] | [43.2, 44.4] |
+| corrected | tau0.55 | 36.9 [21.7, 53.6] | 41.2 [17.6, 66.7] | +4.3 [-15.7, 24.4] | [41.2, 41.2] |
+| corrected | tau0.85 | 36.9 [21.7, 53.6] | 16.7 [0.0, 50.0] | -20.3 [-46.8, 13.5] | [16.7, 16.7] |
+| archived | tau0.70 | 41.5 [26.0, 58.2] | 42.0 [23.1, 63.4] | +0.5 [-19.4, 20.8] | [40.4, 44.2] |
+| archived | tau0.40 | 41.5 [26.0, 58.2] | 67.6 [51.5, 82.1] | +26.0 [11.2, 40.9] | [65.8, 68.4] |
+| archived | tau0.50 | 41.5 [26.0, 58.2] | 47.5 [32.6, 63.4] | +6.0 [-9.4, 21.5] | [46.9, 48.1] |
+| archived | tau0.55 | 41.5 [26.0, 58.2] | 52.9 [28.6, 76.9] | +11.4 [-9.3, 31.9] | [52.9, 52.9] |
+| archived | tau0.85 | 41.5 [26.0, 58.2] | 33.3 [0.0, 75.0] | -8.2 [-45.5, 32.5] | [33.3, 33.3] |
 
-Control missing-oracle bounds: [41.5, 41.5]%.
+Control missing-oracle bounds, corrected: [36.9, 36.9]%.
 Bounds classify all claimed successes with missing oracle verdicts as correct or incorrect;
-they do not repair possible oracle/specification disagreement or adapter errors in valid cases.
+they do not repair oracle/specification disagreement or adapter errors beyond the audited binding fault.
 
 ## Adapter calibration
 

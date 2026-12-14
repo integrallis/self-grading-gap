@@ -13,12 +13,16 @@ import math
 import platform
 import random
 import subprocess
+import sys
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
+sys.path.insert(0, str(REPO / "experiments/adapter_binding_audit"))
+from run_binding_audit import RECORDS as BINDING, apply_repairs  # noqa: E402
+
 OUT = HERE / "results"
 SEED = 20260913
 BOOTSTRAPS = 20000
@@ -135,8 +139,16 @@ def single_function(directory, human):
     return output
 
 
-def rgr_rows(directory):
-    return [read(p) for p in sorted(directory.glob("*/run*/result.json"))]
+def rgr_rows(directory, corrected):
+    rows = [(p, read(p)) for p in sorted(directory.glob("*/run*/result.json"))]
+    return apply_repairs(rows) if corrected else [r for _, r in rows]
+
+
+def rgr_thresholds(exps, corrected):
+    control = rgr_rows(exps / "exp010_flagship/results/control", corrected)
+    paths = {"0.70": exps / "exp010_flagship/results/strong_judge",
+             **{t: exps / f"exp013_tau_sweep/results/tau{t}/strong_judge" for t in ("0.40", "0.50", "0.55", "0.85")}}
+    return {f"tau{t}": rgr_analysis(control, rgr_rows(p, corrected)) for t, p in paths.items()}
 
 
 def summary(rows):
@@ -208,10 +220,8 @@ def main():
           for arm in ("he_gemini", "he_claude", "lcb_gemini", "lcb_claude")],
     ]:
         analyses[name] = single_function(path, human)
-    control = rgr_rows(exps / "exp010_flagship/results/control")
-    rgr = {"tau0.70": rgr_analysis(control, rgr_rows(exps / "exp010_flagship/results/strong_judge"))}
-    for tau in ("0.40", "0.50", "0.55", "0.85"):
-        rgr[f"tau{tau}"] = rgr_analysis(control, rgr_rows(exps / f"exp013_tau_sweep/results/tau{tau}/strong_judge"))
+    archived, rgr = (rgr_thresholds(exps, corrected) for corrected in (False, True))
+    read(BINDING)  # record the hash of the repaired outcomes applied above
     calibration = read(exps / "exp010_flagship/calibration/calibration.json")
     usable = [r for r in calibration if not r.get("excluded")]
     failures = sum(r["pass_fraction"] < 1 for r in usable)
@@ -225,7 +235,7 @@ def main():
     report = {"status": "post hoc review; not preregistered", "seed": SEED, "bootstrap_replicates": BOOTSTRAPS,
               "generated_at_utc": datetime.now(timezone.utc).isoformat(), "working_tree_dirty": bool(dirty),
               "source_revision": sha, "python": platform.python_version(), "runner_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-              "input_sha256": INPUTS, "single_function": analyses, "rgrbench": rgr, "adapter_calibration": adapter}
+              "input_sha256": INPUTS, "single_function": analyses, "rgrbench": archived, "rgrbench_corrected": rgr, "adapter_calibration": adapter}
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "audit.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     lines = ["# Post hoc statistical review (generated; do not hand-edit)", "",
@@ -253,15 +263,17 @@ def main():
     lines += ["", "## RGRBench: package-cluster uncertainty and missing-oracle bounds", "",
               "Δ = strong minus control conditional FA, in percentage points. Each bootstrap samples the same",
               "package IDs for both cells and retains all runs, allowing different accepted sets in each cell.",
-              "This is an operating-policy comparison, not a judge discrimination test on fixed candidates.", "",
-              "| Strong threshold | Control FA% [cluster CI] | Strong FA% [cluster CI] | Δ FA pp [cluster CI] | Strong missing-oracle bounds |",
-              "|---|---:|---:|---:|---:|"]
-    for tau, d in rgr.items():
+              "This is an operating-policy comparison, not a judge discrimination test on fixed candidates.",
+              "The corrected rows apply the [adapter binding audit](../../adapter_binding_audit/README.md);",
+              "the manuscript uses them. The archived rows use the original grading.", "",
+              "| Grading | Strong threshold | Control FA% [cluster CI] | Strong FA% [cluster CI] | Δ FA pp [cluster CI] | Strong missing-oracle bounds |",
+              "|---|---|---:|---:|---:|---:|"]
+    for grading, tau, d in [(g, t, d) for g, a in (("corrected", rgr), ("archived", archived)) for t, d in a.items()]:
         a, b = d["control"], d["intervention"]
-        lines.append(f"| {tau} | {100*a['conditional_fa']:.1f} {fmt_ci(a['package_bootstrap_fa_ci'],100)} | {100*b['conditional_fa']:.1f} {fmt_ci(b['package_bootstrap_fa_ci'],100)} | {100*d['conditional_fa_delta']:+.1f} {fmt_ci(d['package_bootstrap_fa_delta_ci'],100)} | {fmt_ci(b['missing_oracle_bounds'],100)} |")
-    lines += ["", f"Control missing-oracle bounds: {fmt_ci(rgr['tau0.70']['control']['missing_oracle_bounds'],100)}%.",
+        lines.append(f"| {grading} | {tau} | {100*a['conditional_fa']:.1f} {fmt_ci(a['package_bootstrap_fa_ci'],100)} | {100*b['conditional_fa']:.1f} {fmt_ci(b['package_bootstrap_fa_ci'],100)} | {100*d['conditional_fa_delta']:+.1f} {fmt_ci(d['package_bootstrap_fa_delta_ci'],100)} | {fmt_ci(b['missing_oracle_bounds'],100)} |")
+    lines += ["", f"Control missing-oracle bounds, corrected: {fmt_ci(rgr['tau0.70']['control']['missing_oracle_bounds'],100)}%.",
               "Bounds classify all claimed successes with missing oracle verdicts as correct or incorrect;",
-              "they do not repair possible oracle/specification disagreement or adapter errors in valid cases.", "",
+              "they do not repair oracle/specification disagreement or adapter errors beyond the audited binding fault.", "",
               "## Adapter calibration", "",
               f"Observed failures: {failures}/{len(usable)} usable cases; {adapter['excluded']} excluded.",
               f"Even under an illustrative IID binomial model, the one-sided 95% upper bound is {100*adapter['one_sided_95_binomial_upper']:.1f}%, not zero.",

@@ -44,6 +44,9 @@ strategy fails to reduce false accepts.
 
 ### 3. Adapter calibration is a limited stress test, not a zero error bound
 
+**Update, 2026-12-13:** the study runs did contain adapter errors that calibration missed. See the
+[adapter binding audit](../experiments/adapter_binding_audit/README.md).
+
 **Priority: high.** The calibration chooses the first alphabetically sorted packages in
 each tier (`calibrate_adapter.py:113`), merges reference source, and renames public
 top-level symbols. It excludes packages for which its deterministic adaptation fails

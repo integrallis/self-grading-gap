@@ -81,6 +81,8 @@ line numbers refer to instrument/registration sources and are stable through pro
    No multiplicity adjustment is present; original p-values are nominal/unadjusted.
 
 7. **RGRBench Wilson intervals ignore repeated packages.**
+   *The RGRBench figures in items 7–10 predate the
+   [adapter correction](../experiments/adapter_binding_audit/README.md) of 2026-12-13.*
    `run_flagship.py:250` and its analysis treat package-run claims as independent
    Bernoulli trials, although each package is repeated three times. The post hoc
    package bootstrap retains all repeated runs and paired package identity across

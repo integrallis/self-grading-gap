@@ -10,6 +10,12 @@ meets the specified decision rule. This does **not** establish that stronger ver
 cannot help. Some point estimates improve, and stricter application-scale gating reduces
 correct output as well as acceptance.
 
+**Correction, December 2026.** Six RGRBench runs were counted as false accepts because of a
+grading-adapter fault. The conditional false-accept rates change from 41.5% to 36.9% for the
+control and from 42.0% to 36.0% for the strong judge. The threshold sweep changes too. Files under
+`release/` are the originally published versions and keep the old numbers. See the
+[adapter binding audit](experiments/adapter_binding_audit/README.md).
+
 The September 2026 review corrects mixed HumanEval oracle reporting, adds uncertainty that
 accounts for repeated tasks, and distinguishes specification errors from requirements–oracle
 mismatches. See [the review and changes](docs/REVIEW_AND_RELEASE.md),
@@ -41,6 +47,7 @@ experiments/
   exp010_flagship/            application-scale RGRBench replication and adapter calibration
   exp011_verifier_generalization/ cross-provider verifier replication on both subsets
   exp013_tau_sweep/           RGRBench judge-threshold sensitivity study
+  adapter_binding_audit/      post hoc correction of an RGRBench grading fault
   review_audit/               reproducible review analyses and manuscript-number macros
 scripts/make_figures.py       regenerates data plots and vector schematic alternatives
 paper/figures/README.md       manuscript illustration sources and editing provenance
@@ -57,7 +64,7 @@ PROVENANCE.md                 history, instrument versioning, and artifact prove
 ```
 
 This installs the versions in `uv.lock`, runs the instrument and asymmetry-analysis tests,
-then regenerates the exp006, exp007, exp010, exp011, and exp013 analyses, the review audit,
+then regenerates the exp006, exp007, exp010, exp011, and exp013 analyses, the adapter and review audits,
 and paper figures. Initial dependency installation may need internet access. The analysis
 stages use committed per-run outputs and stored oracle scores; they require no API keys,
 RGRBench checkout, or LiveCodeBench checkout. They do not re-execute benchmark oracles or
