@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from pathlib import Path
 
 # Use the bundled DejaVu fonts requested below, avoiding host-specific font scans.
@@ -24,6 +25,9 @@ REPO = Path(__file__).resolve().parent.parent
 FIG = REPO / "paper" / "figures"
 EXP6 = REPO / "experiments" / "exp006_model_asymmetry" / "results"
 EXP7 = REPO / "experiments" / "exp007_lcb_asymmetry" / "results"
+sys.path.insert(0, str(REPO / "experiments/adapter_binding_audit"))
+from run_binding_audit import load  # noqa: E402
+
 EXP10 = REPO / "experiments" / "exp010_flagship" / "results"
 EXP = REPO / "experiments"
 AUDIT = EXP / "review_audit" / "results" / "audit.json"
@@ -165,10 +169,10 @@ def fig2_asym() -> None:
 
 
 def _exp10() -> dict:
-    """Read exact tier numerators and denominators from raw package-run records."""
+    """Read tier numerators and denominators after the adapter binding correction."""
     result = {}
     for label, cell in (("control", "control"), ("strong", "strong_judge")):
-        rows = [json.loads(p.read_text()) for p in sorted((EXP10 / cell).glob("*/run*/result.json"))]
+        rows = load(EXP10 / cell, corrected=True)
         claims = [r for r in rows if r["oracle"]["valid"] and r["self_verdict"]]
         counts = []
         for tier in ("beginner", "intermediate", "advanced"):
@@ -207,7 +211,7 @@ def fig3_complexity() -> None:
 def fig4_convergence() -> None:
     """Show study-specific claim-error rates; do not pool incompatible external endpoints."""
     audit = json.loads(AUDIT.read_text())
-    rgr = audit["rgrbench"]["tau0.70"]["control"]
+    rgr = audit["rgrbench_corrected"]["tau0.70"]["control"]
     he = audit["single_function"]["exp006"]["cells"]["control_rerun"]["plus"]
     lcb = audit["single_function"]["exp007"]["cells"]["control"]["hidden"]
     rows = [

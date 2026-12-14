@@ -260,7 +260,9 @@ def wilson(k: int, n: int) -> tuple[float, float]:
 def stage_analyze():
     rows = [json.loads(f.read_text()) for f in RESULTS.rglob("result.json")]
     L = ["# exp010 ANALYSIS (generated; do not hand-edit)", "",
-         f"runs: {len(rows)}; spend ${spent_usd():.2f}", ""]
+         f"runs: {len(rows)}; spend ${spent_usd():.2f}", "",
+         "Archived grading. Six of these false accepts come from an adapter fault; the paper uses the",
+         "[corrected counts](../../adapter_binding_audit/results/ANALYSIS.md).", ""]
     for cell in CELLS:
         rs = [r for r in rows if r["cell"] == cell]
         valid = [r for r in rs if r["oracle"]["valid"]]

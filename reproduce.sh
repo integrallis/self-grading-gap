@@ -19,6 +19,8 @@ for verifier in claude gemini; do
 done
 echo "== exp013 threshold sweep =="
 uv run --frozen python experiments/exp013_tau_sweep/run_tau_sweep.py --stage analyze
+echo "== adapter binding audit: archived and corrected RGRBench counts =="
+uv run --frozen python experiments/adapter_binding_audit/run_binding_audit.py --stage analyze
 echo "== review audit: package-level uncertainty and sensitivity analyses =="
 uv run --frozen python experiments/review_audit/run_audit.py
 echo "== figures =="

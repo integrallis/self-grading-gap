@@ -273,6 +273,8 @@ def stage_analyze():
          "enumerated threshold set; it approximates throughput rather than matching it exactly.",
          "The parameter changes both RED and GREEN judge thresholds. Wilson intervals below",
          "are nominal run-level intervals and do not account for repeated packages.", "",
+         "Archived grading. Some of these false accepts come from an adapter fault; the paper uses the",
+         "[corrected counts](../../adapter_binding_audit/results/ANALYSIS.md).", "",
          "| cell | valid | acc | acc% | FA | FA% [95% Wilson] | RED% | oPass |",
          "|---|--:|--:|--:|--:|--:|--:|--:|"]
     metrics = []

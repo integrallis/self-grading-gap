@@ -1,5 +1,12 @@
 # exp010 flagship — findings (2026-07-15)
 
+> **Correction, 2026-12-13.** Six false accepts below, three per cell, come from adapters that
+> could not be called the way the oracle calls them. The corrected conditional false-accept rates
+> are 24/65 (36.9%) for control and 18/50 (36.0%) for the strong judge, with 15 and 0 false
+> rejects. The claim below that the adapter contributes about zero is wrong: the calibration
+> fixtures did not contain this fault. The original text is kept as a record. See the
+> [adapter binding audit](../adapter_binding_audit/README.md).
+
 534 runs (89 packages x 2 cells x 3), $50.78. Full RGR pipeline builds each package from its
 requirements document alone (tests never shown), self-verdicts, and is graded by the
 hand-verified oracle (kill 0.981) through the frozen v3.1 non-cheating harness with
