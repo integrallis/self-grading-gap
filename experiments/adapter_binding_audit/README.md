@@ -36,6 +36,21 @@ The rule covers all 1,068 records: 534 in exp010 and 534 in exp013.
 same repair on exp010 runs that failed the oracle. The exp010 result was therefore known when
 this rule was written. exp013 had not been examined.
 
+## Result
+
+Thirty records have the fault, and 28 could be repaired. [Full tables](results/ANALYSIS.md)
+
+| Conditional false accepts | Archived | Corrected |
+|---|---:|---:|
+| exp010 control | 27/65 (41.5%) | 24/65 (36.9%) |
+| exp010 strong judge | 21/50 (42.0%) | 18/50 (36.0%) |
+
+- All 14 repaired runs that the pipeline accepted pass the full oracle, as do two it rejected.
+- The two unrepaired runs are control rejections. Repairing them could only add false rejects.
+- exp013 registered a band of 12 points around exp010's 42% (H1). The archived rates leave it only at
+  threshold 0.40 (67.6%). The corrected rates leave it at 0.40 (59.5%) and at 0.85 (16.7%, from
+  6 claims). Centering the band on the corrected 36% gives the same two.
+
 ## What it does not do
 
 It repairs one mechanical fault. It does not judge whether the remaining oracle failures are
