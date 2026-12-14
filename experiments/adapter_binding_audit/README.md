@@ -56,6 +56,11 @@ Thirty records have the fault, and 28 could be repaired. [Full tables](results/A
 It repairs one mechanical fault. It does not judge whether the remaining oracle failures are
 code defects, unstated requirements, or other adapter errors.
 
+Two more control false accepts in exp010 have adapter problems outside this rule. `linked_list`
+run 1 has no archived adapter, and the `stack` run 2 adapter imports `Exception` from the candidate.
+Neither run tested the candidate's behavior. Both still count as false accepts, because no
+mechanical repair shows whether their code would pass.
+
 ## Run
 
 ```sh
