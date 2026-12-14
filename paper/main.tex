@@ -53,7 +53,7 @@ mismatch the \emph{verification gap}.
 We evaluate one test-first pipeline on selected HumanEval and LiveCodeBench problems and on
 RGRBench, a collection of $89$ Python packages. With one inexpensive model writing tests,
 generating code, and reviewing both, the withheld tests reject $\AuditHEControlGap\%$ of
-claimed successes on HumanEval, $\AuditLCBControlGap\%$ on LiveCodeBench, and $41.5\%$ on
+claimed successes on HumanEval, $\AuditLCBControlGap\%$ on LiveCodeBench, and $36.9\%$ on
 RGRBench.
 
 We then test stronger models as test authors and reviewers while keeping the code generator
@@ -130,13 +130,14 @@ set of applications was created in a TDD style by translating and curating TDD e
 programming languages when no Python version was available.
 
 Our pipeline receives each package's extracted requirements, with benchmark code and tests
-withheld. Across the $534$ planned runs, the control's conditional gap is $41.5\%$ and the
-strong judge's is $42.0\%$. Higher observed gap rates accompany harder packages and additional
+withheld. Across the $534$ planned runs, the control's conditional gap is $36.9\%$ and the
+strong judge's is $36.0\%$, after correcting an adapter fault found after the first release
+(Sec.~\ref{sec:results-scale}). Higher observed gap rates accompany harder packages and additional
 GREEN attempts. These comparisons do not isolate causal effects of complexity or retries.
 The stronger judge also blocks many more packages before code generation, reducing total
 correct output. RGRBench extends the measurement to larger tasks while exposing selection
 and oracle-fidelity limitations that must accompany its headline rate.
-% trace: experiments/exp010_flagship/results/ANALYSIS.md
+% trace: experiments/adapter_binding_audit/results/ANALYSIS.md
 
 \paragraph{Contributions.}
 (1)~An instrumented test-first protocol for comparing pipeline verdicts with external
@@ -746,13 +747,26 @@ verdict-only ablation on matched candidates would be needed to separate these me
 \label{sec:results-scale}
 
 In the RGRBench control, $65$ of $261$ valid runs end in a claimed success, of which
-$41.5\%$ fail the oracle. The strong-judge cell claims $50$ successes among $251$ valid runs,
-with a conditional gap of $42.0\%$ (Table~\ref{tab:scale}). The planned $267$ runs per cell
+$36.9\%$ fail the oracle. The strong-judge cell claims $50$ successes among $251$ valid runs,
+with a conditional gap of $36.0\%$ (Table~\ref{tab:scale}). Both point estimates lie slightly
+above the $15$--$35\%$ range registered for H-D1, and both intervals overlap it. The planned $267$ runs per cell
 reduce to these valid totals because evaluations without usable oracle verdicts are excluded:
 $21$ exclusions follow adapter import failures at test collection, and one control run has a
 harness environment error. A post hoc missing-verdict sensitivity analysis is included with
 the artifact. It does not resolve possible oracle or adapter errors among valid cases.
-% trace: exp010 results/ANALYSIS.md; experiments/review_audit/results/ANALYSIS.md
+% trace: experiments/adapter_binding_audit/results/ANALYSIS.md; experiments/review_audit/results/ANALYSIS.md
+
+\paragraph{Correction to the first release.} Earlier versions of this paper reported conditional
+gaps of $41.5\%$ and $42.0\%$. They counted six programs as false accepts, three in each
+cell, that pass the oracle once their adapters are repaired. In those runs the generated adapter declared an instance method that the oracle calls on the
+class, so Python raised an error before the candidate received its arguments, and every oracle test
+failed. A post hoc rule, which reads only the oracle and the adapter, finds this fault in $30$ of
+the $1{,}068$ RGRBench records in exp010 and exp013. Making the adapter method static, with no other
+change, repairs $28$ of them. All $14$ accepted runs among the $28$ then pass the full oracle, as do
+two rejected runs. The two unrepaired runs are control rejections and keep their original outcomes.
+We report repaired outcomes throughout; the original records and counts remain in the artifact.
+The rule addresses one mechanical fault and does not adjudicate the remaining disagreements.
+% trace: experiments/adapter_binding_audit/README.md; results/regrade.json; results/ANALYSIS.md
 
 The table preserves nominal run-level Wilson intervals. These treat repeated package-runs
 as independent and understate uncertainty when their errors cluster. A paired bootstrap that
@@ -764,7 +778,7 @@ point estimates are descriptive because tasks, oracle contracts, and adapters di
 
 RGRBench grades candidates through a generated adapter constrained to expose their APIs
 under the oracle's import names. The selected calibration fixtures have no observed adapter
-failures, but this is not a zero error bound (Sec.~\ref{sec:threats}). The example below
+failures, yet the study runs contained the fault above (Sec.~\ref{sec:threats}). The example below
 also demonstrates that oracle failure need not mean violation of the supplied requirement.
 
 \begin{figure}[t]
@@ -786,7 +800,7 @@ false-accept analyses, over $N{=}3$ runs of $89$ packages ($534$ runs). Control 
 everywhere; strong-judge = frontier model in all judge roles. TA/FA/FR/TR are counts over
 valid runs (accept/reject $\times$ oracle pass/fail); oracle-passing solutions $=$ TA${+}$FR.
 Conditional FA is FA as a fraction of claimed successes (TA${+}$FA); tier and attempt rows
-restrict that quantity to each subset. Brackets are nominal $95\%$ run-level Wilson
+restrict that quantity to each subset. Counts include the adapter correction. Brackets are nominal $95\%$ run-level Wilson
 intervals; package-cluster uncertainty is reported in the text.}
 \label{tab:scale}
 \small
@@ -795,28 +809,28 @@ intervals; package-cluster uncertainty is reported in the text.}
  & control & strong-judge \\
 \midrule
 valid runs                           & 261 & 251 \\
-true accepts (TA)                    & 38  & 29  \\
-false accepts (FA)                   & 27  & 21  \\
-false rejects (FR, H-D3)             & 14  & 0   \\
-true rejects (TR)                    & 182 & 201 \\
-oracle-passing solutions (TA${+}$FR) & 52  & 29  \\
+true accepts (TA)                    & 41  & 32  \\
+false accepts (FA)                   & 24  & 18  \\
+false rejects (FR, H-D3)             & 15  & 0   \\
+true rejects (TR)                    & 181 & 201 \\
+oracle-passing solutions (TA${+}$FR) & 56  & 32  \\
 \midrule
 claimed successes (TA${+}$FA)        & 65 & 50 \\
-conditional FA (H-D1) & 0.415 [0.304, 0.537] & 0.420 [0.294, 0.558] \\
-\quad beginner tier (H-D4) & 0.31 & 0.38 \\
+conditional FA (H-D1) & 0.369 [0.262, 0.491] & 0.360 [0.241, 0.499] \\
+\quad beginner tier (H-D4) & 0.24 & 0.31 \\
 \quad intermediate tier & 0.54 & 0.50 \\
 \quad advanced tier & 0.86 & 0.75 \\
-first- / multi-attempt FA (H-D2) & 0.35 / 0.64 & 0.34 / 0.67 \\
+first- / multi-attempt FA (H-D2) & 0.29 / 0.64 & 0.32 / 0.50 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \paragraph{Higher observed gap rates on harder packages.} Conditional false accepts rise
-across difficulty tiers (Figure~\ref{fig:complexity}): $31\% \to 54\% \to 86\%$ in control,
-and $38\% \to 50\% \to 75\%$ under the strong judge. The hardest control tier has only seven
+across difficulty tiers (Figure~\ref{fig:complexity}): $24\% \to 54\% \to 86\%$ in control,
+and $31\% \to 50\% \to 75\%$ under the strong judge. The hardest control tier has only seven
 claimed successes, six rejected by the oracle. These small, selected denominators and
 nonrandom difficulty assignments limit any causal or general scaling interpretation.
-% trace: exp010 results/ANALYSIS.md (H-D4 rows)
+% trace: experiments/adapter_binding_audit/results/ANALYSIS.md (exp010 subsets)
 
 \begin{figure}[t]
 \centering
@@ -828,21 +842,21 @@ cells (H-D4). The strata are observational, and the advanced tier has few accept
 
 \paragraph{Additional attempts are associated with higher gap rates.} Claims reached after
 multiple GREEN attempts have higher conditional false accepts than first-attempt claims:
-$64\%$ versus $35\%$ in control, and $67\%$ versus $34\%$ with the strong judge. Retry count
+$64\%$ versus $29\%$ in control, and $50\%$ versus $32\%$ with the strong judge. Retry count
 is a consequence of earlier failures; difficult cases are more likely to retry. The design
 therefore cannot distinguish selection from a harmful effect of refinement, and it does not
 provide a causal replication of the refinement intervention in Ahmed et al.~\cite{ahmed2025overfitting}.
-% trace: exp010 results/ANALYSIS.md (H-D2 rows)
+% trace: experiments/adapter_binding_audit/results/ANALYSIS.md (exp010 subsets)
 
 \paragraph{Acceptance and correct output must be considered together.} Although the
-conditional gap estimates are close ($41.5\%$ versus $42.0\%$), the strong judge reduces
-oracle-passing outputs from $52$ to $29$ and true accepts from $38$ to $29$. It rejects the
+conditional gap estimates are close ($36.9\%$ versus $36.0\%$), the strong judge reduces
+oracle-passing outputs from $56$ to $32$ and true accepts from $41$ to $32$. It rejects the
 self-authored suite before code generation on $189$ of $251$ valid runs; only $62$ reach
 GREEN, compared with $258$ under the weak judge. Zero false rejects consequently does not
 imply improved recovery of correct code. The intervention changes which implementations
 exist and which are accepted, so this is a comparison of pipeline policies, not judge
 accuracy on fixed candidates.
-% trace: exp010 results/ANALYSIS.md; result.json green_attempts
+% trace: experiments/adapter_binding_audit/results/ANALYSIS.md; result.json green_attempts
 
 \paragraph{Threshold follow-up: different operating points, incomplete matching.} Exp013
 varies the threshold shared by the RED and GREEN judges. The original new points are
@@ -853,33 +867,34 @@ we treat it as adaptive follow-up rather than confirmatory matching.
 % trace: exp013 PRE_REGISTRATION.md; results/ANALYSIS.md
 
 Acceptance at $0.50$ is $31.5\%$, versus $24.9\%$ in control, so throughput was not equalized.
-Its conditional gap is $47.5\%$, versus $41.5\%$ in control. A post hoc paired package
+Its conditional gap is $43.8\%$, versus $36.9\%$ in control. A post hoc paired package
 bootstrap gives a difference of $\AuditRGRFollowupDelta$ percentage points with interval
 $\AuditRGRFollowupCI$, supporting neither superiority nor equivalence. At $0.40$, both
 acceptance and the observed gap are higher; at $0.85$, acceptance is low and the gap estimate
-has wide uncertainty. The rates are not monotonic at every intermediate point. The sweep
-shows sensitivity to the operating threshold, but a weak-judge threshold curve and matched
+has wide uncertainty. The corrected point estimates rise as the threshold loosens, but their
+nominal intervals overlap between adjacent settings. The sweep shows sensitivity to the operating threshold, but a weak-judge threshold curve and matched
 candidate evaluation would be needed to compare discrimination at similar throughput.
-% trace: experiments/review_audit/results/paper_numbers.tex; exp013 results/ANALYSIS.md
+% trace: experiments/review_audit/results/paper_numbers.tex;
+% experiments/adapter_binding_audit/results/ANALYSIS.md; exp013 results/ANALYSIS.md (RED-gate)
 
 \begin{table}[t]
 \centering
 \caption{RED/GREEN threshold sweep on the strong-judge RGRBench cell (exp013).
 The adaptive $\tau{=}0.50$ follow-up has $N{=}3$; other new points have $N{=}1$;
 $\tau{=}0.70$ reuses exp010 ($N{=}3$). Acceptance is not matched to control.
-Brackets are nominal $95\%$ run-level Wilson intervals.}
+Gap rates include the adapter correction. Brackets are nominal $95\%$ run-level Wilson intervals.}
 \label{tab:tausweep}
 \small
 \begin{tabular}{lccc}
 \toprule
 cell & accept\% & FA\% [$95\%$] & RED-gate\% \\
 \midrule
-control (weak), $\tau{=}0.70$      & $24.9$ & $41.5$ [$30.4, 53.7$] & $1.1$  \\
-strong, $\tau{=}0.85$              & $7.4$  & $33.3$ [$9.7, 70.0$]  & $91.4$ \\
-strong, $\tau{=}0.70$              & $19.9$ & $42.0$ [$29.4, 55.8$] & $75.3$ \\
-strong, $\tau{=}0.55$              & $20.0$ & $52.9$ [$31.0, 73.8$] & $72.9$ \\
-strong, $\tau{=}0.50$ ($N{=}3$)    & $31.5$ & $47.5$ [$36.9, 58.3$] & $62.6$ \\
-strong, $\tau{=}0.40$              & $43.0$ & $67.6$ [$51.5, 80.4$] & $47.7$ \\
+control (weak), $\tau{=}0.70$      & $24.9$ & $36.9$ [$26.2, 49.1$] & $1.1$  \\
+strong, $\tau{=}0.85$              & $7.4$  & $16.7$ [$3.0, 56.4$]  & $91.4$ \\
+strong, $\tau{=}0.70$              & $19.9$ & $36.0$ [$24.1, 49.9$] & $75.3$ \\
+strong, $\tau{=}0.55$              & $20.0$ & $41.2$ [$21.6, 64.0$] & $72.9$ \\
+strong, $\tau{=}0.50$ ($N{=}3$)    & $31.5$ & $43.8$ [$33.4, 54.7$] & $62.6$ \\
+strong, $\tau{=}0.40$              & $43.0$ & $59.5$ [$43.5, 73.7$] & $47.7$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -986,11 +1001,14 @@ behavior-preserving transformations of reference implementations. It observes no
 in $13$ retained fixtures, after excluding $5$ fixtures whose deterministic adaptation failed.
 These selected cases preserve much of the reference structure and do not cover arbitrary
 candidate APIs. The recorded calibration error is a fraction of tests failed, whereas the study's
-binary endpoint fails a candidate if any oracle test fails. Zero observed calibration errors
-neither gives a zero population error bound nor excludes adapter-caused disagreements in the
-experimental runs. Adapter and specification mismatches remain possible contributors to the
-application-scale measurements.
-% trace: experiments/exp010_flagship/calibration/calibration.json;
+binary endpoint fails a candidate if any oracle test fails. Calibration also missed a fault present
+in the study: $30$ adapters could not be called the way the oracle calls them
+(Sec.~\ref{sec:results-scale}). Correcting it lowers the control gap from $41.5\%$ to $36.9\%$ and
+the strong-judge gap from $42.0\%$ to $36.0\%$. The correction was designed after the results were
+known and covers only this fault. Other adapter and specification mismatches may remain among the
+disagreements, so the corrected rates are not adjudicated rates of defective code.
+% trace: experiments/adapter_binding_audit/results/ANALYSIS.md;
+% experiments/exp010_flagship/calibration/calibration.json;
 % experiments/exp010_flagship/calibrate_adapter.py
 
 \paragraph{Selection and repeated packages.} Model and threshold changes alter both acceptance
